@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alverax · Painel do administrador</title><meta name="robots" content="noindex"><meta name="theme-color" content="#080D16">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080D16;--panel:#141E2E;--panel2:#1A2639;--ink:#EDF2F9;--ink2:#C6D3E4;--mute:#8497AF;--line:rgba(140,175,220,.16);--acc:#3B9BFF;--ok:#3FD69B;--okbg:rgba(63,214,155,.12);--warn:#F0B44A;--warnbg:rgba(240,180,74,.13);--bad:#FF6B7E;--badbg:rgba(255,107,126,.13);--sig:linear-gradient(120deg,#3B9BFF,#00E5A0);color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -10%,rgba(59,155,255,.12),transparent 65%),var(--bg);color:var(--ink);font:14.5px/1.5 Manrope,system-ui,Segoe UI,Arial,sans-serif;padding:env(safe-area-inset-top,0) 0 40px}
+h1,h2,h3{font-family:Sora,Manrope,sans-serif;margin:0}main{max-width:1100px;margin:0 auto;padding:22px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand b{font:800 20px Sora,sans-serif;letter-spacing:.16em}.brand span{display:block;font-size:11px;color:var(--acc);letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink2);margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi span{font-size:11px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase;font-weight:700}.kpi strong{display:block;font:800 30px Manrope;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.a strong{background:var(--sig);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--mute);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+input,select{font:14.5px Manrope,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);width:100%}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.btn{background:linear-gradient(135deg,#3B9BFF,#1F7AE0);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:700 14px Manrope,sans-serif;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.5;cursor:wait}.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+.btn.ghost{background:transparent;border:1px solid rgba(140,175,220,.3);color:var(--ink2)}.btn.ghost:hover{color:var(--acc);border-color:var(--acc)}
+.btn.danger{background:var(--badbg);color:var(--bad);border:1px solid rgba(255,107,126,.3)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mute{color:var(--mute)}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.6px}th{text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:0}td small{display:block;color:var(--mute);font-size:12px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}.ok{background:var(--okbg);color:var(--ok)}.low{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}.sem{background:rgba(132,151,175,.15);color:var(--mute)}
+.acoes{display:flex;gap:6px;flex-wrap:wrap}
+.err{color:var(--bad);font-weight:700;margin:0 0 12px}.note{font-size:12.5px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1B2940;border:1px solid rgba(59,155,255,.4);padding:10px 18px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:90}#toast.on{opacity:1}
+.ov{position:fixed;inset:0;background:rgba(3,7,14,.7);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:80}
+.mb{width:min(460px,100%);background:var(--panel2);border:1px solid rgba(59,155,255,.4);border-radius:18px;padding:22px}
+.login{max-width:420px;margin:8vh auto 0}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main id="app"></main><div id="toast"></div>
+<script>
+/*PURE*/
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hoje=()=>dk(new Date());
+function somaDias(base,dias){const d=new Date(base+'T12:00:00');d.setDate(d.getDate()+dias);return dk(d)}
+function diasAte(v){return Math.round((new Date(v+'T12:00:00')-new Date(hoje()+'T12:00:00'))/864e5)}
+function status(c){if(!c.tem_licenca)return 'sem';if(!c.ativo)return 'susp';if(!c.valido_ate)return 'ok';const d=diasAte(c.valido_ate);return d<0?'venc':d<=7?'breve':'ok'}
+function novaValidade(c){const b=c.valido_ate&&c.valido_ate>hoje()?c.valido_ate:hoje();return b}
+/*FIM*/
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtD=v=>v?v.split('-').reverse().join('/'):'sem vencimento';
+let CFG={};try{let r=localStorage.getItem('alverax_admin_cfg');if(!r){r=localStorage.getItem('nexor_admin_cfg');if(r){localStorage.setItem('alverax_admin_cfg',r);localStorage.removeItem('nexor_admin_cfg')}}CFG=JSON.parse(r||'{}')}catch(e){}
+let SES=null,LISTA=[],busca='',modal=null,erro='',ocupado=false,tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+async function raw(path,opt){
+  const r=await fetch(CFG.url.replace(/\/$/,'')+path,Object.assign({},opt,{headers:Object.assign({apikey:CFG.key,'Content-Type':'application/json'},SES?{Authorization:'Bearer '+SES.access}:{},(opt||{}).headers)}));
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error((j&&(j.message||j.msg||j.error_description))||('Erro '+r.status));e.status=r.status;e.code=j&&(j.error_code||j.code||j.error);throw e}return j;
+}
+async function api(path,corpo){
+  if(SES&&SES.exp<Date.now()+60000){const j=await raw('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:SES.refresh})});SES.access=j.access_token;SES.refresh=j.refresh_token;SES.exp=Date.now()+j.expires_in*1000}
+  return raw(path,{method:'POST',body:JSON.stringify(corpo||{})});
+}
+async function carregar(){LISTA=await api('/rest/v1/rpc/admin_clientes')||[]}
+async function salvar(c){await api('/rest/v1/rpc/admin_salvar_licenca',{p_user:c.user_id,p_nome:c.nome,p_plano:c.plano,p_ativo:c.ativo,p_valido:c.valido_ate||null})}
+const achar=id=>LISTA.find(c=>c.user_id===id);
+
+function viewLogin(){return `<div class="login card"><div class="brand" style="margin-bottom:16px"><b>ALVERAX</b><span>painel do administrador</span></div>${erro?`<p class="err">${esc(erro)}</p>`:''}
+  <div class="fg" style="grid-template-columns:1fr"><label>Endereço do Supabase<input id="a_url" value="${esc(CFG.url||'')}" placeholder="https://xxxx.supabase.co"></label><label>Chave pública (anon/publishable)<input id="a_key" value="${esc(CFG.key||'')}"></label><label>E-mail do administrador<input id="a_email" type="email" value="${esc(CFG.email||'')}" autocomplete="username"></label><label>Senha<input id="a_senha" type="password" autocomplete="current-password"></label></div>
+  <button class="btn" style="width:100%" data-act="entrar" ${ocupado?'disabled':''}>${ocupado?'Entrando…':'Entrar'}</button></div>`}
+function pill(c){const s=status(c);return s==='sem'?'<span class="pill sem">Sem licença</span>':s==='susp'?'<span class="pill bad">Suspenso</span>':s==='venc'?`<span class="pill bad">Venceu ${fmtD(c.valido_ate)}</span>`:s==='breve'?`<span class="pill low">${fmtD(c.valido_ate)} · ${diasAte(c.valido_ate)===0?'hoje':diasAte(c.valido_ate)+' dia(s)'}</span>`:`<span class="pill ok">${c.valido_ate?fmtD(c.valido_ate):'sem vencimento'}</span>`}
+const acesso=c=>c.ultimo_acesso?new Date(c.ultimo_acesso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'nunca entrou';
+function viewPainel(){
+  const q=busca.toLowerCase(),com=LISTA.filter(c=>c.tem_licenca),sem=LISTA.filter(c=>!c.tem_licenca),n=(...k)=>com.filter(c=>k.includes(status(c))).length;
+  const vis=com.filter(c=>!q||((c.nome||'')+' '+c.email).toLowerCase().includes(q));
+  return `<div class="top"><div class="brand"><b>ALVERAX</b><span>painel do administrador</span></div><div class="row"><button class="btn ghost sm" data-act="recarregar">Atualizar</button><button class="btn ghost sm" data-act="sair">Sair</button></div></div>
+  <div class="kpis"><div class="kpi a"><span>Clientes ativos</span><strong>${n('ok','breve')}</strong></div><div class="kpi"><span>Vencem em 7 dias</span><strong>${n('breve')}</strong></div><div class="kpi"><span>Vencidos ou suspensos</span><strong>${n('venc','susp')}</strong></div><div class="kpi"><span>Contas sem licença</span><strong>${sem.length}</strong></div></div>
+  ${sem.length?`<div class="card"><h2>Contas aguardando liberação</h2><p class="note" style="margin-top:0">Contas criadas no Supabase (Authentication → Users) que ainda não têm licença.</p><div class="scroll"><table><tbody>${sem.map(c=>`<tr><td>${esc(c.email)}<small>criada em ${new Date(c.criado_em).toLocaleDateString('pt-BR')}</small></td><td style="text-align:right"><button class="btn sm" data-act="liberar" data-v="${c.user_id}">Liberar licença</button></td></tr>`).join('')}</tbody></table></div></div>`:''}
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Clientes</h2><input id="busca" placeholder="Buscar por nome ou e-mail" value="${esc(busca)}" style="max-width:280px"></div>
+  ${vis.length?`<div class="scroll"><table><thead><tr><th>Cliente</th><th>Plano</th><th>Validade</th><th>Último login</th><th>Ações</th></tr></thead><tbody>${vis.map(c=>`<tr><td><b>${esc(c.nome)}</b><small>${esc(c.email)}</small></td><td>${esc(c.plano)}</td><td>${pill(c)}</td><td class="mute">${acesso(c)}</td><td><div class="acoes"><button class="btn sm" data-act="renovar" data-v="${c.user_id}" data-d="30">+30 dias</button><button class="btn ghost sm" data-act="renovar" data-v="${c.user_id}" data-d="90">+90</button><button class="btn ghost sm" data-act="renovar" data-v="${c.user_id}" data-d="365">+1 ano</button><button class="btn ghost sm" data-act="${c.ativo?'suspender':'reativar'}" data-v="${c.user_id}">${c.ativo?'Suspender':'Reativar'}</button><button class="btn ghost sm" data-act="editar" data-v="${c.user_id}">Editar</button><button class="btn ghost sm" data-act="lembrete" data-v="${c.user_id}">Copiar lembrete</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute" style="margin:0">Nenhum cliente com licença'+(q?' para essa busca':' ainda')+'.</p>'}</div>
+  <p class="note">Renovar soma os dias a partir do vencimento (ou de hoje, se já venceu) e reativa a conta. Para criar um novo cliente: Supabase → Authentication → Users → Add user, depois clique em “Liberar licença” aqui.</p>${modal?viewModal():''}`;
+}
+function viewModal(){const c=modal;return `<div class="ov"><div class="mb"><h3 style="margin-bottom:4px">${c.novo?'Liberar licença':'Editar cliente'}</h3><p class="note" style="margin:0 0 14px">${esc(c.email)}</p>
+  <div class="fg" style="grid-template-columns:1fr 1fr"><label style="grid-column:1/-1">Nome da empresa<input id="m_nome" value="${esc(c.nome||'')}"></label>
+  <label>Plano<select id="m_plano">${['teste','essencial','pro','mensal','trimestral','anual'].map(p=>`<option${p===c.plano?' selected':''}>${p}</option>`).join('')}</select></label>
+  <label>Válido até<input id="m_val" type="date" value="${esc(c.valido_ate||'')}"></label>
+  <label style="grid-column:1/-1;flex-direction:row;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--ink2)"><input type="checkbox" id="m_ativo" ${c.ativo!==false?'checked':''} style="width:18px;height:18px;padding:0"> Conta ativa</label></div>
+  <div class="row" style="margin-bottom:14px"><button class="btn ghost sm" data-act="m30">+30 dias a partir de hoje</button><button class="btn ghost sm" data-act="mTeste">Teste de 7 dias</button></div>
+  <div class="row" style="justify-content:space-between"><div class="row"><button class="btn" data-act="mSalvar">Salvar</button><button class="btn ghost" data-act="mFechar">Cancelar</button></div>${c.novo?'':'<button class="btn danger sm" data-act="mRemover">Remover licença</button>'}</div></div></div>`}
+
+function desenha(){const a=$('#app');a.innerHTML=SES?viewPainel():viewLogin();if(SES&&document.activeElement===document.body&&busca){const b=$('#busca');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}}}
+async function acao(fn,ok){try{await fn();if(ok)toast(ok);await carregar()}catch(e){toast(e.message||'Erro')}desenha()}
+const A={
+  async entrar(){
+    const g=i=>($('#'+i).value||'').trim();CFG={url:g('a_url'),key:g('a_key'),email:g('a_email')};
+    if(!CFG.url||!CFG.key||!CFG.email||!$('#a_senha').value){erro='Preencha todos os campos.';return desenha()}
+    localStorage.setItem('alverax_admin_cfg',JSON.stringify(CFG));localStorage.removeItem('nexor_admin_cfg');ocupado=true;erro='';desenha();
+    try{
+      const j=await raw('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:CFG.email,password:$('#a_senha').value})});
+      SES={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000};
+      await carregar();
+    }catch(e){SES=null;const cod=String(e.code||'').toLowerCase(),msg=String(e.message||'');erro=/negado|42501|admin/i.test(msg)?'A senha foi aceita, mas esta conta ainda não está cadastrada como administradora. Rode o passo final do admin.sql.':/invalid_credentials|invalid_grant|credentials/i.test(cod+' '+msg)?'O Supabase recusou o e-mail ou a senha (HTTP '+(e.status||'?')+'). Confirme que esta conta tem uma senha definida neste projeto; se necessário, redefina em Authentication → Users e tente com a nova senha.':e.status?'Erro do Supabase (HTTP '+e.status+(cod?' · '+cod:'')+'): '+msg:msg}
+    ocupado=false;desenha();
+  },
+  sair(){SES=null;LISTA=[];erro='';desenha()},
+  recarregar(){acao(()=>Promise.resolve(),'Atualizado')},
+  renovar(v,el){const c=achar(v),d=+el.dataset.d;acao(()=>salvar({...c,ativo:true,valido_ate:somaDias(novaValidade(c),d)}),'Renovado até '+fmtD(somaDias(novaValidade(c),d)))},
+  suspender(v){if(!confirm('Suspender o acesso deste cliente?'))return;const c=achar(v);acao(()=>salvar({...c,ativo:false}),'Cliente suspenso')},
+  reativar(v){const c=achar(v);acao(()=>salvar({...c,ativo:true}),'Cliente reativado')},
+  editar(v){modal={...achar(v),novo:false};desenha()},
+  liberar(v){const c=achar(v);modal={...c,novo:true,nome:'',plano:'teste',ativo:true,valido_ate:somaDias(hoje(),7)};desenha()},
+  lembrete(v){const c=achar(v),t=`Olá, ${c.nome}! Passando para avisar que ${c.plano==='teste'?'seu período de teste gratuito de 7 dias no':'sua assinatura do'} Alverax Gestão ${diasAte(c.valido_ate||hoje())<0?'venceu em':'vence em'} ${fmtD(c.valido_ate)}. Planos disponíveis: Essencial (R$ 199/mês) e Pro (R$ 299/mês). Posso te enviar os dados para assinar?`;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Lembrete copiado'),()=>prompt('Copie o texto:',t))},
+  m30(){$('#m_val').value=somaDias(hoje(),30)},
+  mTeste(){$('#m_val').value=somaDias(hoje(),7);$('#m_plano').value='teste'},
+  mFechar(){modal=null;desenha()},
+  mSalvar(){const nome=$('#m_nome').value.trim();if(!nome)return toast('Informe o nome da empresa');
+    const plano=$('#m_plano').value,val=$('#m_val').value||(plano==='teste'?somaDias(hoje(),7):null);
+    const c={...modal,nome,plano,valido_ate:val,ativo:$('#m_ativo').checked};modal=null;acao(()=>salvar(c),'Salvo')},
+  mRemover(){if(!confirm('Remover a licença? O cliente perde o acesso (a conta de login continua existindo).'))return;const id=modal.user_id;modal=null;acao(()=>api('/rest/v1/rpc/admin_remover_licenca',{p_user:id}),'Licença removida')}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&!el.disabled&&A[el.dataset.act])A[el.dataset.act](el.dataset.v,el)});
+document.addEventListener('change',e=>{if(e.target.id==='m_plano'&&e.target.value==='teste'&&$('#m_val')&&!$('#m_val').value)$('#m_val').value=somaDias(hoje(),7)});
+document.addEventListener('input',e=>{if(e.target.id==='busca'){busca=e.target.value;desenha();const b=$('#busca');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='a_senha')A.entrar()});
+desenha();
+</script></body></html>
