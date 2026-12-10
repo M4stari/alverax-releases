@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://hhexoppjxnpxbibnmrlt.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>Redefinir senha · Alverax</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080d16;--card:#141e2e;--ink:#edf2f9;--muted:#93a4bb;--blue:#3297ff;--green:#00c896;--red:#ff6175}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(700px 450px at 50% 0,rgba(50,151,255,.14),transparent 70%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(100%,440px);padding:30px;border:1px solid rgba(105,159,225,.25);border-radius:20px;background:var(--card);box-shadow:0 24px 80px rgba(0,0,0,.35)}
+    .brand{font-size:12px;font-weight:800;letter-spacing:.22em;color:#58adff}h1{margin:12px 0 8px;font-size:27px;line-height:1.2}p{color:var(--muted)}label{display:block;margin:16px 0 6px;color:#a9bbd2;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+    input{width:100%;padding:13px 14px;border:1px solid rgba(130,165,210,.22);border-radius:10px;background:#1a2639;color:var(--ink);font:inherit}input:focus{outline:2px solid var(--blue);border-color:transparent}button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:10px;background:linear-gradient(110deg,var(--blue),var(--green));color:white;font:700 15px system-ui;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+    #msg{min-height:24px;margin:14px 0 0;color:var(--red);font-size:14px}#msg.ok{color:#55dbad}.hint{margin-top:18px;font-size:12px}
+  </style>
+  <script src="config.js"></script>
+  <script src="recuperar.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="brand">ALVERAX · GESTÃO</div>
+    <h1>Crie uma nova senha</h1>
+    <p>Use uma senha nova para voltar ao painel administrativo.</p>
+    <form id="form" hidden>
+      <label for="senha">Nova senha</label>
+      <input id="senha" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+      <label for="confirmar">Confirme a nova senha</label>
+      <input id="confirmar" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+      <button id="salvar" type="submit">Salvar nova senha</button>
+    </form>
+    <p id="msg" role="status" aria-live="polite">Validando o link de recuperação…</p>
+    <p class="hint">Depois de salvar, volte ao painel administrativo e entre com a nova senha.</p>
+  </main>
+</body>
+</html>
